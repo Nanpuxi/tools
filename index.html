@@ -151,6 +151,31 @@
   .calc-history .hist-item .hist-expr { color:var(--muted); }
   .calc-history .hist-item .hist-res { color:var(--brand); font-weight:600; }
   footer { color:var(--muted); font-size:12.5px; text-align:center; margin-top:40px; line-height:1.8; }
+
+  /* ============ 广告位容器 ============ */
+  .ad-slot {
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    margin:18px auto;
+    max-width:100%;
+    overflow:hidden;
+    min-height:52px;
+  }
+  .ad-slot iframe {
+    display:block;
+    border:0;
+  }
+  .ad-slot.ad-native > div {
+    width:100%;
+    max-width:728px;
+  }
+  @media (max-width:760px) {
+    .ad-slot { margin:14px auto; }
+  }
+  @media (max-width:340px) {
+    .ad-slot { margin-left:-20px; margin-right:-20px; }
+  }
 </style>
 </head>
 <body>
@@ -175,6 +200,30 @@
     <button data-target="unit">单位换算</button>
     <button data-target="calc">计算器</button>
   </nav>
+
+  <!-- ========== 广告位1：顶部横幅（桌面 728×90 / 手机 320×50 自动切换） ========== -->
+  <div class="ad-slot" id="ad-banner-top"></div>
+  <script>
+    (function () {
+      var box = document.getElementById("ad-banner-top");
+      if (!box) return;
+      var isMobile = window.innerWidth <= 760;
+      var conf = isMobile
+        ? { key: "17f080ad3218aa06cf11ef8206395d53", src: "https://bauval.org/22/17f080ad3218aa06cf11ef8206395d53", width: 320, height: 50 }
+        : { key: "d95559a06f56cb547129e30d79397bce", src: "https://bauval.org/22/d95559a06f56cb547129e30d79397bce", width: 728, height: 90 };
+      window.atOptions = {
+        key: conf.key,
+        format: "iframe",
+        height: conf.height,
+        width: conf.width,
+        params: {}
+      };
+      var s = document.createElement("script");
+      s.setAttribute("data-cfasync", "false");
+      s.src = conf.src;
+      box.appendChild(s);
+    })();
+  </script>
 
   <main>
     <!-- ========== 房贷 ========== -->
@@ -450,6 +499,12 @@
       </div>
     </section>
   </main>
+
+  <!-- ========== 广告位2：底部原生广告 ========== -->
+  <div class="ad-slot ad-native">
+    <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/e604b2eb083f8d9623b384aacabc769c"></script>
+    <div id="container-e604b2eb083f8d9623b384aacabc769c"></div>
+  </div>
 
   <footer>
     单个 HTML 文件 · 零依赖 · 离线可用(仅汇率更新需联网)<br>
@@ -1378,8 +1433,6 @@
     });
   });
   calcEval();
-  calcEval();
-
 
 })();
 </script>
