@@ -52,7 +52,7 @@
 
   .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
   .grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
-  @media (max-width:760px) { .grid-2,.grid-3 { grid-template-columns:1fr; } }
+  @media (max-width:780px) { .grid-2,.grid-3 { grid-template-columns:1fr; } }
 
   label.field { display:block; font-size:12px; color:var(--muted); margin-bottom:6px; }
   input[type="text"], select {
@@ -152,7 +152,7 @@
   .calc-history .hist-item .hist-res { color:var(--brand); font-weight:600; }
   footer { color:var(--muted); font-size:12.5px; text-align:center; margin-top:40px; line-height:1.8; }
 
-  /* ============ 广告位容器 ============ */
+  /* ============ 广告位 ============ */
   .ad-slot {
     display:flex;
     justify-content:center;
@@ -162,20 +162,10 @@
     overflow:hidden;
     min-height:52px;
   }
-  .ad-slot iframe {
-    display:block;
-    border:0;
-  }
-  .ad-slot.ad-native > div {
-    width:100%;
-    max-width:728px;
-  }
-  @media (max-width:760px) {
-    .ad-slot { margin:14px auto; }
-  }
-  @media (max-width:340px) {
-    .ad-slot { margin-left:-20px; margin-right:-20px; }
-  }
+  .ad-slot iframe { display:block; border:0; }
+  .ad-slot.ad-native > div { width:100%; max-width:728px; }
+  @media (max-width:780px) { .ad-slot { margin:14px auto; } }
+  @media (max-width:340px) { .ad-slot { margin-left:-20px; margin-right:-20px; } }
 </style>
 </head>
 <body>
@@ -201,29 +191,21 @@
     <button data-target="calc">计算器</button>
   </nav>
 
-  <!-- ========== 广告位1：顶部横幅（桌面 728×90 / 手机 320×50 自动切换） ========== -->
-  <div class="ad-slot" id="ad-banner-top"></div>
-  <script>
-    (function () {
-      var box = document.getElementById("ad-banner-top");
-      if (!box) return;
-      var isMobile = window.innerWidth <= 760;
-      var conf = isMobile
-        ? { key: "17f080ad3218aa06cf11ef8206395d53", src: "https://bauval.org/22/17f080ad3218aa06cf11ef8206395d53", width: 320, height: 50 }
-        : { key: "d95559a06f56cb547129e30d79397bce", src: "https://bauval.org/22/d95559a06f56cb547129e30d79397bce", width: 728, height: 90 };
-      window.atOptions = {
-        key: conf.key,
-        format: "iframe",
-        height: conf.height,
-        width: conf.width,
-        params: {}
-      };
-      var s = document.createElement("script");
-      s.setAttribute("data-cfasync", "false");
-      s.src = conf.src;
-      box.appendChild(s);
-    })();
-  </script>
+  <!-- ========== 广告位1：顶部横幅（桌面 728×90 / 手机 320×50） ========== -->
+  <div class="ad-slot" id="ad-banner-top">
+    <script>
+      (function () {
+        var isMobile = window.innerWidth <= 780;
+        var key = isMobile ? "17f080ad3218aa06cf11ef8206395d53" : "d95559a06f56cb547129e30d79397bce";
+        var w = isMobile ? 320 : 728;
+        var h = isMobile ? 50 : 90;
+        document.write(
+          '<script>atOptions={"key":"' + key + '","format":"iframe","height":' + h + ',"width":' + w + ',"params":{}};<\/script>' +
+          '<script data-cfasync="false" src="https://bauval.org/22/' + key + '"><\/script>'
+        );
+      })();
+    </script>
+  </div>
 
   <main>
     <!-- ========== 房贷 ========== -->
@@ -502,8 +484,8 @@
 
   <!-- ========== 广告位2：底部原生广告 ========== -->
   <div class="ad-slot ad-native">
-    <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/e604b2eb083f8d9623b384aacabc769c"></script>
     <div id="container-e604b2eb083f8d9623b384aacabc769c"></div>
+    <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/e604b2eb083f8d9623b384aacabc769c"></script>
   </div>
 
   <footer>
@@ -594,7 +576,7 @@
     } else {
       M = null;
     }
-    var basePrincipal = principal / months;   // 等额本金的固定本金部分
+    var basePrincipal = principal / months;
     var balance = principal;
     var totalInterest = 0, totalPaid = 0;
     var rows = [];
@@ -614,7 +596,6 @@
       }
       if (principalPart > balance) principalPart = balance;
 
-      // 提前还款
       if (!preDone && preAmt > 0 && m === preMonth && balance - principalPart > 0.005) {
         var extra = Math.min(preAmt, balance - principalPart);
         principalPart += extra;
@@ -628,27 +609,23 @@
       paidMonths = m;
       rows.push({ m: m, pay: pay, p: principalPart, i: interest, bal: balance, mp: type === "bx" ? curM : pay });
 
-      // 提前还款后调整月供 / 期限
       if (preDone && !savedInterest && m === preMonth && balance > 0.005) {
         if (type === "bx") {
           if (preMode === "less") {
             var left = months - m;
             curM = r === 0 ? balance / left : balance * r * Math.pow(1 + r, left) / (Math.pow(1 + r, left) - 1);
           } else {
-            // 月供不变,求新剩余期数
             var need = Math.log(curM / (curM - balance * r)) / Math.log(1 + r);
             need = Math.ceil(need);
             curM = r === 0 ? balance / need : balance * r * Math.pow(1 + r, need) / (Math.pow(1 + r, need) - 1);
             months = m + need;
           }
         } else {
-          // 等额本金:重算剩余期的固定本金
           var leftM = preMode === "less" ? months - m : Math.max(1, Math.round(months - m));
           basePrincipal = balance / leftM;
         }
       }
       if (type !== "bx" && preDone && preMode === "short" && m === preMonth) {
-        // 等额本金缩短期限:保持首月还款额,反推期数,简化为按剩余本金/原月本金
         var nm = Math.ceil(balance / (principal / months));
         basePrincipal = balance / nm;
         months = m + nm;
@@ -676,7 +653,7 @@
 
     var kv = "";
     if (preAmt > 0) {
-      var after = cur.rows[preM];   // 提前还款后的第一期
+      var after = cur.rows[preM];
       kv += box(type === "bx" ? "原月供" : "提前还款前月供", money(cur.firstPay) + " <small>元</small>");
       kv += box(type === "bx" ? "新月供" : "提前还款后月供",
                 money(after ? (type === "bx" ? after.mp : after.pay) : cur.firstPay) + " <small>元</small>", true);
@@ -697,7 +674,6 @@
     }
     $("lnKv").innerHTML = kv;
 
-    // 按年汇总
     var years = [];
     var acc = null;
     for (var i = 0; i < cur.rows.length; i++) {
@@ -753,7 +729,6 @@
     }
     return 0;
   }
-  // 全年一次性奖金单独计税:用「奖金 ÷ 12」定税率档位,再对奖金全额计税
   function bonusSepTax(bonus) {
     var x = bonus / 12;
     for (var i = 0; i < MONTH_TAX.length; i++) {
@@ -811,7 +786,6 @@
       monthly.push({ m: i, gross: salary, social: social, tax: mTax, net: net });
     }
 
-    // 年终奖两种计税方式
     var bonusSep = 0, bonusMerge = 0, bestWay = "none", bonusTax = 0;
     if (bonus > 0) {
       bonusSep = bonusSepTax(bonus);
@@ -863,7 +837,6 @@
   /* ============================================================
      3. 汇率
      ============================================================ */
-  // 1 外币 = X 人民币(2026-10-06 中间价)
   var FX_DEFAULT = [
     ["CNY", "人民币", 1],
     ["USD", "美元", 6.7351], ["EUR", "欧元", 7.6215], ["JPY", "日元", 0.042727],
@@ -1136,10 +1109,7 @@
   unCat.value = "长度"; fillUnits(); unRender();
 
   /* ============================================================
-     6. 计算器(小数 + 分数 合并)
-     按键 6 行: C + − / ⌫ × ÷ / 789 / 456 / 123 / . 0 =
-     判定:表达式含 "/" 且能整体解析为分数算式 → 精确分数计算;
-          否则 → 小数表达式求值(四则、括号、sin/cos/tan)。
+     6. 计算器
      ============================================================ */
   var calcInput = $("calcInput");
   var calcMain = $("calcMain");
@@ -1155,7 +1125,6 @@
     var g = gcd(Math.abs(n), d) || 1;
     return { n: n / g, d: d / g };
   }
-  // 分数写法: 3/4   5   2'1/3(=7/3)   -2/3
   function parseFrac(tok) {
     var t = String(tok).replace(/\s+/g, "");
     if (t === "" || t === "-" || t === "+") throw new Error("空分数");
@@ -1190,8 +1159,6 @@
     if (b.n === 0) throw new Error("不能除以零");
     return simp(a.n * b.d, a.d * b.n);
   }
-  // 在分数算式里,把 "a ÷ b" 改写为整体除法,让 ÷ 表示左右整体的除法,
-  // 避免 "3/4 ÷ 2/3" 被误读成左结合的 (3/4)/2/3。仅在分数判定路径调用。
   function parseFracExpr(src) {
     var s = src.replace(/×/g, "*").replace(/–/g, "-").replace(/−/g, "-").replace(/÷/g, "\x01");
     var pos = 0;
@@ -1214,7 +1181,6 @@
       if (peek() === "(") { pos++; var v = expr(); ws(); if (peek() === ")") pos++; else throw new Error("括号未闭合"); return v; }
       return num();
     }
-    // 顶层 ÷ 把左右两侧各自当作一个整体求值
     function topDiv() {
       var rstart = pos;
       var depth = 0;
@@ -1255,12 +1221,10 @@
     return r;
   }
 
-  // 是否可整体当作分数算式(含 /)
   function isFracInput(raw) {
     var t = raw.trim();
     if (t === "") return false;
     if (t.indexOf("/") === -1) return false;
-    // 含小数点的单 token(如 1.5/3)交给小数求值,避免精度丢失
     var toks = t.split(/[\+\-\*\/\(\)×÷]/);
     for (var i = 0; i < toks.length; i++) {
       var x = toks[i].trim();
@@ -1269,7 +1233,6 @@
     return true;
   }
 
-  // 小数结果尝试转最简分数(连分数法,精度允许时才返回)
   function decToFrac(v) {
     var sign = v < 0 ? -1 : 1, x = Math.abs(v);
     if (!isFinite(x) || x === 0) return null;
@@ -1328,7 +1291,6 @@
         calcExpr.textContent = raw + " = " + fracNice(r);
         setDetail(r, dTxt);
       } else {
-        // 小数表达式求值
         var js = raw.replace(/×/g, "*").replace(/÷/g, "/").replace(/–/g, "-").replace(/−/g, "-");
         var trig = /(^|[\+\-\*\/\(,])sin\(|(^|[\+\-\*\/\(,])cos\(|(^|[\+\-\*\/\(,])tan\(/;
         if (trig.test(js)) js = "with(Math){" + js + "}";
@@ -1378,7 +1340,6 @@
     });
   }
 
-  // ---------- 虚拟按键(6 行布局) ----------
   calcInput.addEventListener("input", function () { calcEval(); });
   calcInput.addEventListener("keydown", function (e) {
     if (e.key === "Enter") {
@@ -1433,7 +1394,6 @@
     });
   });
   calcEval();
-
 })();
 </script>
 </body>
